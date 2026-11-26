@@ -1,0 +1,18 @@
+# macOS & Editor Metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+*.swp
+
+# Python Cache & Virtual Environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Generated Local Databases & Large Regenerable Raw Extracts
+# Regenerate anytime via: ./scripts/run_analytics.sh
+data/*.db
+data/*.sqlite
+data/raw/*.csv
+data/processed/_*

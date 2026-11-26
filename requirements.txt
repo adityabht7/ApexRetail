@@ -1,0 +1,6 @@
+# Python 3.9+ standard library is sufficient for python/etl_pipeline.py and
+# python/demand_markdown_model.py (csv, sqlite3, json, math, dataclasses, pathlib).
+# Optional packages if extending into notebook visualization:
+# pandas>=2.0.0
+# numpy>=1.24.0
+# plotly>=5.18.0

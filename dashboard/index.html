@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApexRetail Insights | SAP S/4HANA Retail Margin &amp; Inventory BI</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Executive Header -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark">AR</div>
+        <div>
+          <div class="brand-title">ApexRetail Insights <span class="sap-pill">SAP S/4HANA &amp; BW/4HANA Aligned</span></div>
+          <div class="brand-sub">Omnichannel Fashion &amp; Lifestyle Margin, Markdown &amp; Supply Chain Analytics &bull; <span id="metaFiscal">FY 2025-26</span></div>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span class="meta-badge" id="metaCounts">90 SKUs &bull; 14 Sites &bull; 8 Vendors</span>
+        <span class="meta-badge accent" id="metaRows">Loading...</span>
+      </div>
+    </header>
+
+    <!-- Global Slice Filter Bar -->
+    <section class="filter-bar" aria-label="Dashboard Filters">
+      <div class="filter-controls">
+        <label class="filter-item">
+          <span>Channel</span>
+          <select id="filterChannel">
+            <option value="ALL">All Channels</option>
+            <option value="Flagship">Flagship</option>
+            <option value="Mall Retail">Mall Retail</option>
+            <option value="E-Commerce">E-Commerce</option>
+            <option value="Outlet">Outlet</option>
+          </select>
+        </label>
+        <label class="filter-item">
+          <span>Category</span>
+          <select id="filterCategory">
+            <option value="ALL">All Categories</option>
+            <option value="Denim &amp; Casuals">Denim &amp; Casuals</option>
+            <option value="Formal &amp; Workwear">Formal &amp; Workwear</option>
+            <option value="Athleisure">Athleisure</option>
+            <option value="Ethnic &amp; Festive">Ethnic &amp; Festive</option>
+            <option value="Footwear &amp; Accessories">Footwear &amp; Accessories</option>
+          </select>
+        </label>
+        <label class="filter-item">
+          <span>Fiscal Quarter</span>
+          <select id="filterQuarter">
+            <option value="ALL">All FY 2025-26</option>
+            <option value="Q1-SS">Q1-SS (Spring/Summer)</option>
+            <option value="Q2-MON">Q2-MON (Monsoon)</option>
+            <option value="Q3-FEST">Q3-FEST (Festive/AW)</option>
+            <option value="Q4-EOSS">Q4-EOSS (Winter/EOSS)</option>
+          </select>
+        </label>
+        <button class="btn-secondary" id="btnResetFilters" type="button">Reset Slice</button>
+      </div>
+      <div class="slice-indicator" id="sliceIndicator">Viewing: Full Omnichannel Portfolio</div>
+    </section>
+
+    <!-- Primary Tab Navigation -->
+    <nav class="tab-nav" role="tablist">
+      <button class="tab-btn active" data-tab="overview" role="tab">1. Executive Overview</button>
+      <button class="tab-btn" data-tab="abcxyz" role="tab">2. ABC-XYZ Matrix</button>
+      <button class="tab-btn" data-tab="simulator" role="tab">3. Markdown &amp; Margin Simulator</button>
+      <button class="tab-btn" data-tab="supplychain" role="tab">4. Vendor OTIF &amp; Rebalancing</button>
+      <button class="tab-btn" data-tab="architecture" role="tab">5. SAP Data Model &amp; SQL</button>
+    </nav>
+
+    <!-- TAB 1: EXECUTIVE OVERVIEW -->
+    <main class="tab-panel active" id="tab-overview">
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="grid-2col">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Monthly Net Revenue &amp; Gross Margin %</h2>
+              <p class="card-sub">Q4 EOSS clearance spike erodes realized margin to ~41–44%</p>
+            </div>
+            <div class="legend-inline">
+              <span class="leg-dot blue"></span> Net Revenue (₹L)
+              <span class="leg-dot emerald"></span> Gross Margin %
+            </div>
+          </div>
+          <div class="chart-box" id="chartMonthlyTrend"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Gross-to-Net Margin Bridge (Waterfall)</h2>
+              <p class="card-sub">Quantifying MRP potential lost to markdowns, COGS &amp; returns</p>
+            </div>
+          </div>
+          <div class="chart-box" id="chartWaterfall"></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>Channel &times; Category Performance Breakdown</h2>
+            <p class="card-sub">Aggregated dynamically from the SAP-aligned star schema slice</p>
+          </div>
+        </div>
+        <div class="grid-2col-tight">
+          <div class="chart-box" id="chartChannelBars"></div>
+          <div class="table-wrap" id="tableCategorySummary"></div>
+        </div>
+      </article>
+    </main>
+
+    <!-- TAB 2: ABC-XYZ SEGMENTATION -->
+    <main class="tab-panel" id="tab-abcxyz">
+      <div class="grid-abc">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>ABC-XYZ Strategic Inventory Matrix</h2>
+              <p class="card-sub">Click any cell to inspect its consulting playbook and filter the SKU ledger</p>
+            </div>
+            <button class="btn-secondary" id="btnClearAbcCell" type="button">Show All Segments</button>
+          </div>
+          <div id="abcMatrixGrid"></div>
+          <div class="playbook-callout" id="abcPlaybookCallout">
+            <strong>Consulting Playbook:</strong> Select any cell in the 3&times;3 matrix to inspect replenishment, service-level, and markdown policies.
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Segment Revenue vs. GMROI Profile</h2>
+              <p class="card-sub">High-volatility AZ SKUs lose ₹1.21 Cr to stockouts despite 27.7% revenue share</p>
+            </div>
+          </div>
+          <div class="chart-box" id="chartAbcBars"></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>SKU Performance &amp; Dynamic Safety Stock Diagnostics</h2>
+            <p class="card-sub" id="skuTableSubtitle">Showing all 90 active SKUs sorted by Net Revenue</p>
+          </div>
+          <div class="table-controls">
+            <input type="search" id="skuSearchInput" placeholder="Search SKU ID, name, or category..." />
+            <select id="skuSortSelect">
+              <option value="net_revenue">Sort: Net Revenue</option>
+              <option value="markdown_erosion">Sort: Markdown Erosion</option>
+              <option value="total_lost_revenue">Sort: Stockout Loss</option>
+              <option value="gmroi">Sort: GMROI (Desc)</option>
+              <option value="demand_cv">Sort: Demand CV</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap max-h-420" id="tableSkuDetails"></div>
+      </article>
+    </main>
+
+    <!-- TAB 3: MARKDOWN & MARGIN SIMULATOR -->
+    <main class="tab-panel" id="tab-simulator">
+      <div class="grid-sim">
+        <article class="card sim-controls-card">
+          <div class="card-head">
+            <div>
+              <h2>Consulting Policy What-If Levers</h2>
+              <p class="card-sub">Model financial upside on SAP S/4HANA Retail promotion &amp; replenishment rules</p>
+            </div>
+          </div>
+          <div class="slider-stack">
+            <div class="slider-group">
+              <div class="slider-label">
+                <span>1. Cap Blanket Discounts on Inelastic Core SKUs</span>
+                <strong id="valInelasticCap">80%</strong>
+              </div>
+              <input type="range" id="sliderInelasticCap" min="0" max="100" value="80" step="5" />
+              <small>Blocks store-wide &gt;15% promos on price-inelastic Core items</small>
+            </div>
+            <div class="slider-group">
+              <div class="slider-label">
+                <span>2. Shift Deep EOSS (&gt;30%) to Early Week-8 Markdowns</span>
+                <strong id="valEarlyMd">65%</strong>
+              </div>
+              <input type="range" id="sliderEarlyMd" min="0" max="100" value="65" step="5" />
+              <small>Replaces panic Q4 40%+ clearance with targeted 18% mid-season markdowns</small>
+            </div>
+            <div class="slider-group">
+              <div class="slider-label">
+                <span>3. Dynamic Safety Stock (Z=2.05) + At-Risk Vendor SLAs</span>
+                <strong id="valDynamicSs">75%</strong>
+              </div>
+              <input type="range" id="sliderDynamicSs" min="0" max="100" value="75" step="5" />
+              <small>Recovers A/B-class Flagship &amp; E-Com stockout margin caused by lead-time variance</small>
+            </div>
+            <div class="slider-group">
+              <div class="slider-label">
+                <span>4. Liquidate CY/CZ Tail Stock via Outlet/Bundles</span>
+                <strong id="valTailCap">70%</strong>
+              </div>
+              <input type="range" id="sliderTailCap" min="0" max="100" value="70" step="5" />
+              <small>Frees trapped slow-moving working capital &amp; lowers carrying costs</small>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Simulated Annual Profit &amp; Margin Impact</h2>
+              <p class="card-sub">Live bridge from Baseline FY 2025-26 to Optimized Target State</p>
+            </div>
+          </div>
+          <div class="sim-kpis" id="simKpiResults"></div>
+          <div class="chart-box" id="chartSimulatorBridge"></div>
+        </article>
+      </div>
+
+      <div class="grid-2col">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Markdown Tier &times; Price Elasticity Matrix</h2>
+              <p class="card-sub">Deep EOSS collapses realized margin from 58.8% down to ~31%</p>
+            </div>
+          </div>
+          <div class="table-wrap" id="tableMarkdownTiers"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Top Over-Discounted Core / Inelastic SKUs</h2>
+              <p class="card-sub">Immediate quick-win margin leakage candidates</p>
+            </div>
+          </div>
+          <div class="table-wrap max-h-340" id="tableInelasticLeakage"></div>
+        </article>
+      </div>
+    </main>
+
+    <!-- TAB 4: VENDOR OTIF & REBALANCING -->
+    <main class="tab-panel" id="tab-supplychain">
+      <div class="grid-2col">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Vendor OTIF % vs. Attributable Stockout Loss</h2>
+              <p class="card-sub">2 At-Risk suppliers (VND-04 &amp; VND-05) cause &gt;99% of lost sales</p>
+            </div>
+          </div>
+          <div class="chart-box" id="chartVendorOtif"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>SAP LFA1 / EKPO Supplier Scorecard</h2>
+              <p class="card-sub">5,795 Purchase Orders evaluated across On-Time &amp; In-Full SLAs</p>
+            </div>
+          </div>
+          <div class="table-wrap" id="tableVendorScorecard"></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>Intra-Company Stock Transport Order (STO) Rebalancing Queue</h2>
+            <p class="card-sub">Matching excess Tier-2 Mall inventory (&ge;9 WOC) to stocked-out Flagship &amp; E-Com hubs</p>
+          </div>
+          <div class="meta-badge accent" id="stoSummaryBadge">Top 25 STO Candidates</div>
+        </div>
+        <div class="table-wrap max-h-380" id="tableStoRebalancing"></div>
+      </article>
+    </main>
+
+    <!-- TAB 5: SAP ARCHITECTURE & SQL EXPLORER -->
+    <main class="tab-panel" id="tab-architecture">
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>SAP S/4HANA to BW/4HANA Star Schema Data Lineage</h2>
+            <p class="card-sub">Mapping ERP source tables (MARA, T001W, LFA1, VBRK/VBRP, MARD, EKPO) to analytical facts &amp; dimensions</p>
+          </div>
+        </div>
+        <div class="lineage-wrap" id="lineageDiagram"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>Analytical SQL Model Explorer</h2>
+            <p class="card-sub">Production SQLite / ANSI SQL views executed directly against <code>data/retail_dw.db</code></p>
+          </div>
+          <div class="sql-tabs" id="sqlTabButtons"></div>
+        </div>
+        <pre class="sql-code-box" id="sqlCodeDisplay"></pre>
+      </article>
+    </main>
+  </div>
+
+  <!-- Shared Tooltip Element -->
+  <div id="chartTooltip" class="chart-tooltip" hidden></div>
+
+  <script src="data/analytics_payload.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
